@@ -80,6 +80,7 @@ public class SenderPanel extends JPanel {
 
                     Senderthreadp = new Thread(() -> new SenderSide(code, selectedFile));
                     Senderthreadp.start();
+                    System.out.println("Thread Started for sender");
 
                     message.setForeground(Color.green);
                     message.setText("File selected and server is online try to enter code on reciever side !!");

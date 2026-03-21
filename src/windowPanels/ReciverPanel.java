@@ -50,6 +50,7 @@ public class ReciverPanel extends JPanel {
                     reciverthread = new Thread(() -> new ReceiverSide(enterCode.getText(),
                             "D:/FileTransfer/AnyTransfer/src/windowPanels/recieved/"));
                     reciverthread.start();
+                    System.out.println("Thread started for reciever side");
 
                     message.setForeground(Color.green);
                     message.setText("Checking for sender if found file will be in the folder shortly!!");

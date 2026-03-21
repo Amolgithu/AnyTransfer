@@ -1,131 +1,99 @@
 package windowPanels.ConnectionHandle;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class SenderSide {
     public int port = 7777;
     public ServerSocket ss;
     public Socket s;
-    public BufferedReader in;
+    public DataInputStream in;
     public DataOutputStream out;
     private String code;
 
     public SenderSide(String code, File f) {
-
         this.code = code;
 
         try {
             ss = new ServerSocket(port);
 
             while (true) {
-
                 s = ss.accept();
+                System.out.println("Client Connected");
 
                 if (!isValid(s)) {
                     continue;
                 }
+                System.out.println("Valid client verification done");
 
-                InputStream FileReadIs;
-                // in = new BufferedReader(new InputStreamReader(s.getInputStream()));
-                // out = new PrintWriter(s.getOutputStream(), true);
-                switch (in.readLine()) {
-                    case "Details":
+                boolean sessionActive = true;
+
+                while (sessionActive) {
+                    String request = in.readUTF();
+                    System.out.println("Received request: " + request);
+
+                    if (request.equals("Details")) {
                         String str = "Details : "
                                 + "FileName-" + f.getName() + "," + "FileSize-"
                                 + Files.size(Paths.get(f.getAbsolutePath()));
 
-                        out.writeUTF(str.hashCode() + "");
-                        break;
-
-                    case "ready":
-
-                        FileReadIs = new FileInputStream(f);
-
-                        out.writeUTF("Starting : ");
+                        out.writeUTF(str);
+                        System.out.println("Details Sent");
+                    } else if (request.equals("ready")) {
+                        InputStream fileReadIs = new FileInputStream(f);
+                        out.writeUTF("Starting");
+                        System.out.println("Starting transfer");
 
                         byte[] data = new byte[1024];
-                        int indicator;
+                        int bytesRead;
 
-                        indicator = FileReadIs.read(data);
-
-                        while (indicator != -1) {
-
+                        while ((bytesRead = fileReadIs.read(data)) != -1) {
                             out.writeUTF("Data");
-
-                            // send length
-                            out.writeInt(indicator);
-
-                            // send actual data
-                            out.write(data);
-
-                            out.flush();
-
-                            indicator = FileReadIs.read(data);
-
+                            out.writeInt(bytesRead);
+                            out.write(data, 0, bytesRead);
                         }
 
                         out.writeUTF("Stop!");
-
-                        out.close();
-                        in.close();
-                        break;
-
-                    default:
-                        break;
+                        System.out.println("File ended transfer done !!");
+                        fileReadIs.close();
+                        sessionActive = false;
+                    }
                 }
 
+                in.close();
+                out.close();
+                s.close();
             }
 
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
-
     }
 
     private boolean isValid(Socket rec) {
-
-        // DataInputStream in;
         try {
-            in = new BufferedReader(new InputStreamReader(rec.getInputStream()));
-            String msg = in.readLine();
+            in = new DataInputStream(rec.getInputStream());
             out = new DataOutputStream(rec.getOutputStream());
 
+            String msg = in.readUTF();
             if (msg.contains("AnyFile!!")) {
-
                 out.writeUTF("Yes AnyFile!!");
-
-                if (in.readLine().contains(code)) {
-
+                if (in.readUTF().equals(code)) {
                     out.writeUTF("Okey Valid");
                     return true;
                 }
-
             }
-            in.close();
-            out.close();
-
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
-
         return false;
     }
 }
