@@ -42,6 +42,13 @@ public class DefaultPanel extends JPanel {
         c.gridy = 1;
         JButton Reciever = new JButton("Reciever");
         Centerpanel.add(Reciever, c);
+
+        Reciever.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                w.setpanel(new ReciverPanel());
+            }
+        });
         add(Centerpanel, BorderLayout.CENTER);
     }
 

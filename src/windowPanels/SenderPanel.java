@@ -4,20 +4,40 @@ import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.util.Random;
 
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import windowPanels.ConnectionHandle.SenderSide;
+
 public class SenderPanel extends JPanel {
 
     public JLabel Code;
     public File selectedFile;
+    private String code;
+
+    private static final String ALPHANUMERIC_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final int LENGTH = 6;
+
+    private Thread Senderthreadp;
+
+    public static String generateRandomString(int length) {
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder(length);
+
+        for (int i = 0; i < length; i++) {
+            int randomIndex = random.nextInt(ALPHANUMERIC_CHARS.length());
+            sb.append(ALPHANUMERIC_CHARS.charAt(randomIndex));
+        }
+
+        return sb.toString();
+    }
 
     public SenderPanel(MainWindow w) {
 
@@ -37,6 +57,10 @@ public class SenderPanel extends JPanel {
         JLabel fileloc = new JLabel();
         add(fileloc, c);
 
+        c.gridy = 3;
+        JLabel message = new JLabel();
+        add(message, c);
+
         c.gridy = 2;
         JButton browsefile = new JButton("BrowseFile");
         browsefile.addActionListener(new ActionListener() {
@@ -50,6 +74,16 @@ public class SenderPanel extends JPanel {
                     selectedFile = chooser.getSelectedFile();
                     fileloc.setForeground(Color.green);
                     fileloc.setText("Selected File : " + selectedFile.getAbsolutePath());
+
+                    code = generateRandomString(6);
+                    Code.setText(code);
+
+                    Senderthreadp = new Thread(() -> new SenderSide(code, selectedFile));
+                    Senderthreadp.start();
+
+                    message.setForeground(Color.green);
+                    message.setText("File selected and server is online try to enter code on reciever side !!");
+
                 } else {
                     fileloc.setForeground(Color.red);
                     fileloc.setText("Select a Valid File !!!!");
