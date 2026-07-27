@@ -1,6 +1,7 @@
 package windowPanels;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -13,6 +14,7 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 
 import windowPanels.ConnectionHandle.SenderSide;
 
@@ -61,6 +63,13 @@ public class SenderPanel extends JPanel {
         JLabel message = new JLabel();
         add(message, c);
 
+        c.gridy = 4;
+        JProgressBar pb = new JProgressBar(0, 100);
+        pb.setPreferredSize(new Dimension(250, 20));
+        pb.setStringPainted(true);
+        pb.setValue(0);
+        add(pb, c);
+
         c.gridy = 2;
         JButton browsefile = new JButton("BrowseFile");
         browsefile.addActionListener(new ActionListener() {
@@ -78,7 +87,7 @@ public class SenderPanel extends JPanel {
                     code = generateRandomString(6);
                     Code.setText(code);
 
-                    Senderthreadp = new Thread(() -> new SenderSide(code, selectedFile));
+                    Senderthreadp = new Thread(() -> new SenderSide(code, selectedFile, pb));
                     Senderthreadp.start();
                     System.out.println("Thread Started for sender");
 

@@ -3,11 +3,13 @@ package windowPanels;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JTextArea;
 
 import windowPanels.ConnectionHandle.ReceiverSide;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -18,7 +20,7 @@ public class ReciverPanel extends JPanel {
 
     Thread reciverthread;
 
-    public ReciverPanel() {
+    public ReciverPanel(String Defaultloc) {
 
         Insets ins = new Insets(0, 0, 0, 0);
         GridBagConstraints gc = new GridBagConstraints();
@@ -39,6 +41,13 @@ public class ReciverPanel extends JPanel {
         JLabel message = new JLabel();
         add(message, gc);
 
+        gc.gridy = 4;
+        JProgressBar pb = new JProgressBar(0, 100);
+        pb.setPreferredSize(new Dimension(250, 20));
+        pb.setStringPainted(true);
+        pb.setValue(0);
+        add(pb, gc);
+
         gc.gridy = 2;
         JButton Recieve = new JButton("Recieve");
         Recieve.addActionListener(new ActionListener() {
@@ -48,7 +57,7 @@ public class ReciverPanel extends JPanel {
                 if (!enterCode.getText().isEmpty()) {
 
                     reciverthread = new Thread(() -> new ReceiverSide(enterCode.getText(),
-                            "D:/FileTransfer/AnyTransfer/src/windowPanels/recieved/"));
+                            Defaultloc + "\\", pb));
                     reciverthread.start();
                     System.out.println("Thread started for reciever side");
 

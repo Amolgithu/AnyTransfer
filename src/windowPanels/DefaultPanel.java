@@ -1,6 +1,7 @@
 package windowPanels;
 
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 
 import java.awt.BorderLayout;
@@ -10,8 +11,10 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 
 public class DefaultPanel extends JPanel {
+    String Defaultloc = "C:\\Users\\" + System.getProperty("user.name") + "\\Documents";
 
     public DefaultPanel(MainWindow w) {
 
@@ -21,6 +24,21 @@ public class DefaultPanel extends JPanel {
         JPanel downpanel = new JPanel();
         downpanel.setLayout(new BorderLayout());
         JButton setDefaultStoreLoc = new JButton("Set Default Store Location");
+        setDefaultStoreLoc.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser schooser = new JFileChooser();
+                schooser.setCurrentDirectory(new File("."));
+                schooser.setDialogTitle("Select Default storage Folder");
+                schooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+
+                if (schooser.showOpenDialog(w.ff) == JFileChooser.APPROVE_OPTION) {
+                    File f = schooser.getSelectedFile();
+                    Defaultloc = f.getAbsolutePath();
+                }
+
+            }
+        });
         downpanel.add(setDefaultStoreLoc, BorderLayout.LINE_END);
         add(downpanel, BorderLayout.PAGE_END);
 
@@ -46,7 +64,7 @@ public class DefaultPanel extends JPanel {
         Reciever.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                w.setpanel(new ReciverPanel());
+                w.setpanel(new ReciverPanel(Defaultloc));
             }
         });
         add(Centerpanel, BorderLayout.CENTER);
